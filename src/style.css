@@ -1,0 +1,23 @@
+:root {
+  --felt: #2e6b4a;
+  --wood: #6b4226;
+  --wood-dark: #4a2e1a;
+  --ivory: #fbf6e9;
+  --brass: #d9b36a;
+}
+
+body {
+  margin: 0;
+  background: var(--wood-dark);
+  color: var(--ivory);
+  font-family: system-ui, sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
