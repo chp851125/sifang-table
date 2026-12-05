@@ -1,0 +1,88 @@
+.board {
+  display: block;
+  width: 100%;
+  background: var(--board);
+  touch-action: manipulation;
+}
+
+.board-line {
+  stroke: var(--wood-dark);
+  stroke-width: 1.5;
+}
+
+.board-star {
+  fill: var(--wood-dark);
+}
+
+.stone {
+  stroke-width: 1.5;
+}
+
+.stone-black {
+  fill: var(--stone-black);
+  stroke: black;
+}
+
+.stone-white {
+  fill: var(--ivory);
+  stroke: var(--wood-dark);
+}
+
+.board-last {
+  fill: var(--mark);
+}
+
+.board-highlight,
+.board-hint {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 4;
+}
+
+.board-hint {
+  stroke: var(--felt);
+  stroke-dasharray: 6 4;
+}
+
+.board-blocked {
+  stroke: var(--mark);
+  stroke-width: 3;
+}
+
+.board-target {
+  fill: transparent;
+}
+
+.board-enabled .board-target {
+  cursor: pointer;
+}
+
+.board-enabled .board-target:hover {
+  fill: rgb(74 46 26 / 25%);
+}
+
+.board-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: max(320px, min(600px, calc(100dvh - 260px)));
+  margin: 0 auto;
+}
+
+.board-frame {
+  padding: 10px;
+}
+
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.board-game .status {
+  margin: 0;
+  text-align: center;
+  font-size: 1.1rem;
+}

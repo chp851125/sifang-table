@@ -3,6 +3,7 @@ import './lobby/lobby.css';
 import { ChipManager } from './core/chips';
 import { getGame } from './core/registry';
 import type { GameId } from './core/types';
+import { GAME_MODULES } from './games';
 import { renderSetup } from './lobby/setup';
 import { renderShelf } from './lobby/shelf';
 
@@ -26,7 +27,10 @@ function showSetup(id: GameId): void {
     game: getGame(id),
     chips,
     onBack: showLobby,
-    onStart: () => {}, // 各遊戲實作步驟接上牌局／棋局畫面
+    onStart: (config) => {
+      GAME_MODULES[config.gameId]?.mount(root, { config, chips, onExit: showLobby });
+      window.scrollTo(0, 0);
+    },
   });
   window.scrollTo(0, 0);
 }

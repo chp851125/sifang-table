@@ -6,6 +6,9 @@ export type GameId =
   | 'tw-mahjong' | 'jp-mahjong'
   | 'gomoku' | 'othello' | 'xiangqi' | 'anqi';
 export type RuleValue = boolean | number | string;
+export type RuleDef =
+  | { type: 'toggle'; key: string; label: string; note?: string; default: boolean }
+  | { type: 'select'; key: string; label: string; options: { value: string; label: string }[]; default: string };
 export interface GameMeta {
   id: GameId;
   name: string;
