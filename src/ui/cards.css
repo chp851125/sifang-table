@@ -1,0 +1,114 @@
+.card {
+  --card-red: #b3262a;
+  --card-ink: #1d1a18;
+  --card-blue: #2b4a7d;
+  --card-gold: #e0b13f;
+  --card-skin: #f2d3ae;
+  --card-hair: #8a5a2b;
+  --card-steel: #b9c0c6;
+  display: block;
+  width: var(--card-width, 80px);
+  height: auto;
+}
+
+.card-warm {
+  --card-suit: var(--card-red);
+  --card-main: var(--card-red);
+  --card-alt: var(--card-blue);
+}
+
+.card-cool {
+  --card-suit: var(--card-ink);
+  --card-main: var(--card-blue);
+  --card-alt: var(--card-red);
+}
+
+.card {
+  fill: var(--card-suit);
+}
+
+.card-face {
+  fill: var(--ivory);
+  stroke: var(--card-ink);
+  stroke-width: 3;
+}
+
+.card-rank,
+.card-joker-index {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.card-rank {
+  font-size: 40px;
+}
+
+.card-rank-ten {
+  letter-spacing: -4px;
+}
+
+.card-joker-index {
+  font-size: 30px;
+}
+
+.card-ring {
+  fill: none;
+  stroke: var(--card-gold);
+  stroke-width: 3;
+}
+
+.card-panel {
+  fill: #efe2c0;
+}
+
+.card-frame {
+  fill: none;
+  stroke: var(--card-gold);
+  stroke-width: 4;
+}
+
+.card-main,
+.card-alt,
+.card-gold,
+.card-skin,
+.card-hair,
+.card-steel,
+.card-red {
+  stroke: var(--card-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.card-main { fill: var(--card-main); }
+.card-alt { fill: var(--card-alt); }
+.card-gold { fill: var(--card-gold); }
+.card-skin { fill: var(--card-skin); }
+.card-hair { fill: var(--card-hair); }
+.card-steel { fill: var(--card-steel); }
+.card-red { fill: var(--card-red); }
+.card-ink-fill { fill: var(--card-ink); }
+
+.card-line,
+.card-stem {
+  fill: none;
+  stroke: var(--card-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.card-stem {
+  stroke: var(--felt);
+  stroke-width: 5;
+}
+
+.card-back-field { fill: var(--card-red); }
+.card-back-lattice { fill: var(--wood-dark); }
+
+.card-back-medal {
+  fill: var(--ivory);
+  stroke: var(--card-gold);
+  stroke-width: 5;
+}
+
+.card-back-emblem { fill: var(--wood-dark); }
