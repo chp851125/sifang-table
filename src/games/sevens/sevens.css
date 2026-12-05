@@ -1,0 +1,51 @@
+.sevens-status {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.sevens-hint {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.sevens-lanes {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.sevens-lane {
+  --card-width: var(--small-width);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sevens-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-width);
+  aspect-ratio: 5 / 7;
+  border-radius: 4px;
+  font-size: 1.4rem;
+}
+
+.sevens-lane > .sevens-empty:nth-child(2) {
+  border: 2px dashed var(--brass);
+}
+
+.sevens-sealed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 6px;
+  color: var(--ivory);
+  background: var(--mark);
+  border-radius: 4px;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
