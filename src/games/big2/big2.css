@@ -1,0 +1,15 @@
+.big2-status {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.big2-hint {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.big2-trick {
+  display: inline-block;
+}

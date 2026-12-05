@@ -1,5 +1,8 @@
 import type { GameId } from '../core/types';
 import type { GameModule } from '../ui/screen';
+import { big2Cover } from './big2/cover';
+import { BIG2_RULES } from './big2/rules';
+import { mountBig2 } from './big2/ui';
 import { gomokuCover } from './gomoku/cover';
 import { GOMOKU_RULES } from './gomoku/rules';
 import { mountGomoku } from './gomoku/ui';
@@ -12,6 +15,7 @@ import { mountSevens } from './sevens/ui';
 
 /** 已實作的遊戲；未列入者顯示占位封面且尚未開放 */
 export const GAME_MODULES: Partial<Record<GameId, GameModule>> = {
+  big2: { cover: big2Cover, rules: BIG2_RULES, mount: mountBig2 },
   sevens: { cover: sevensCover, rules: SEVENS_RULES, mount: mountSevens },
   gomoku: { cover: gomokuCover, rules: GOMOKU_RULES, mount: mountGomoku },
   othello: { cover: othelloCover, rules: OTHELLO_RULES, mount: mountOthello },
