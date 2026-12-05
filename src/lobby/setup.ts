@@ -1,7 +1,8 @@
 import { ChipManager } from '../core/chips';
 import { allowedBets, BETS, MAX_BET } from '../core/difficulty';
 import { CATEGORY_LABEL, GAMES } from '../core/registry';
-import type { Difficulty, GameConfig, GameMeta, Mode } from '../core/types';
+import type { Difficulty, GameConfig, GameMeta, Mode, RuleDef, RuleValue } from '../core/types';
+import { GAME_MODULES } from '../games';
 import { coverHtml } from './covers';
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: '簡單', normal: '普通', hard: '困難' };
@@ -36,9 +37,30 @@ function choices<T extends string | number>(name: string, values: readonly T[], 
     .join('');
 }
 
+function ruleHtml(rule: RuleDef): string {
+  const name = `rule-${rule.key}`;
+  if (rule.type === 'toggle') {
+    const note = rule.note ? `<small>${rule.note}</small>` : '';
+    return `<label class="choice"><input type="checkbox" name="${name}"${rule.default ? ' checked' : ''}><span>${rule.label}${note}</span></label>`;
+  }
+  const labels = new Map(rule.options.map((o) => [o.value, o.label]));
+  return `<div class="rule-group"><span>${rule.label}</span>${choices(name, [...labels.keys()], (v) => labels.get(v)!, rule.default)}</div>`;
+}
+
+function readRules(data: FormData, rules: RuleDef[]): Record<string, RuleValue> {
+  return Object.fromEntries(
+    rules.map((rule) => {
+      const name = `rule-${rule.key}`;
+      return [rule.key, rule.type === 'toggle' ? data.has(name) : String(data.get(name))];
+    }),
+  );
+}
+
 export function renderSetup(root: HTMLElement, options: SetupOptions): void {
   const { game } = options;
   const opponents = game.seats - 1;
+  const module = GAME_MODULES[game.id];
+  const rules = module?.rules ?? [];
 
   root.innerHTML = `
     <main class="screen">
@@ -61,7 +83,7 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
           <fieldset><legend>模式</legend>${choices('mode', Object.keys(MODE_LABEL) as Mode[], (m) => MODE_LABEL[m], 'chips')}</fieldset>
           <fieldset><legend>底注</legend>${choices('bet', BETS, (bet) => `${bet}<small data-lock></small>`, BETS[0])}</fieldset>
           <fieldset><legend>提示模式</legend><label class="choice"><input type="checkbox" name="hint"><span>開啟提示<small>${hintText(game)}</small></span></label></fieldset>
-          <fieldset><legend>自訂規則</legend><p class="muted">目前沒有可調整的規則</p></fieldset>
+          <fieldset><legend>自訂規則</legend>${rules.map(ruleHtml).join('') || '<p class="muted">目前沒有可調整的規則</p>'}</fieldset>
           <p class="status" role="status"></p>
           <button type="submit" class="btn btn-primary">開始遊戲</button>
         </form>
@@ -107,9 +129,12 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
     event.preventDefault();
     const { difficulty, mode, bet } = read();
     if (bet === null) return;
-    const hint = new FormData(form).has('hint');
-    options.onStart({ gameId: game.id, difficulty, mode, bet, hint, spectate: false, rules: {} });
-    status.textContent = `「${game.name}」尚未開放，敬請期待。`;
+    if (!module) {
+      status.textContent = `「${game.name}」尚未開放，敬請期待。`;
+      return;
+    }
+    const data = new FormData(form);
+    options.onStart({ gameId: game.id, difficulty, mode, bet, hint: data.has('hint'), spectate: false, rules: readRules(data, rules) });
   });
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => options.onBack());
   refresh();
