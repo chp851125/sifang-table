@@ -1,0 +1,183 @@
+.card-table {
+  --hand-width: 80px;
+  --small-width: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.table-felt {
+  display: grid;
+  grid-template-areas:
+    '. top .'
+    'left center right'
+    'bottom bottom bottom';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  background: var(--felt);
+  border-width: 12px;
+  border-color: var(--wood);
+  outline: 3px solid var(--brass);
+}
+
+.table-seat,
+.table-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.table-felt > .table-at-top { grid-area: top; }
+.table-felt > .table-at-left { grid-area: left; }
+.table-felt > .table-at-right { grid-area: right; }
+.table-felt > .table-at-bottom { grid-area: bottom; }
+
+.table-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  background: var(--wood-dark);
+  border: 2px solid var(--wood);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.table-name-active {
+  color: var(--wood-dark);
+  background: var(--brass);
+  border-color: var(--ivory);
+}
+
+/* 空間不足時各張牌自動重疊，最後一張保持完整 */
+.table-fan {
+  --card-width: var(--small-width);
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.table-slot {
+  display: block;
+  flex: 0 1 calc(var(--card-width) * 0.5);
+  min-width: 0;
+}
+
+.table-slot:last-child {
+  flex: 0 0 var(--card-width);
+}
+
+.table-hand {
+  --card-width: var(--hand-width);
+  width: 100%;
+  min-height: calc(var(--hand-width) * 1.4 + 14px);
+  padding-top: 14px;
+}
+
+.table-hand .table-slot {
+  flex-basis: calc(var(--card-width) * 0.7);
+}
+
+.table-hand .table-slot:last-child {
+  flex-basis: var(--card-width);
+}
+
+.table-card {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.table-card:disabled {
+  cursor: default;
+}
+
+/* 不用 transform / filter：會讓該張牌蓋住右側重疊的牌 */
+.table-card-selected {
+  margin-top: -14px;
+}
+
+.table-card-hint .card-face {
+  stroke: var(--felt);
+  stroke-width: 14;
+  stroke-dasharray: 24 14;
+}
+
+.table-card-blocked .card-face {
+  fill: #c4bcaa;
+}
+
+.table-center {
+  grid-area: center;
+  display: grid;
+  grid-template-areas:
+    '. top .'
+    'left middle right'
+    '. bottom .';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-rows: minmax(70px, auto) minmax(90px, auto) minmax(70px, auto);
+  gap: 4px;
+}
+
+.table-center > .table-at-top { grid-area: top; }
+.table-center > .table-at-left { grid-area: left; }
+.table-center > .table-at-right { grid-area: right; }
+.table-center > .table-at-bottom { grid-area: bottom; }
+
+.table-middle {
+  grid-area: middle;
+  align-self: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.table-note {
+  white-space: nowrap;
+  padding: 2px 10px;
+  background: var(--wood-dark);
+  border-radius: 6px;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .card-table {
+    --hand-width: 56px;
+    --small-width: 32px;
+  }
+
+  .table-felt {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px;
+    border-width: 6px;
+  }
+
+  .table-name {
+    padding: 2px 4px;
+    font-size: 0.75rem;
+  }
+
+  .table-center {
+    grid-template-areas:
+      'top top'
+      'left right'
+      'middle middle'
+      'bottom bottom';
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(56px, auto) minmax(56px, auto) auto minmax(56px, auto);
+  }
+}
