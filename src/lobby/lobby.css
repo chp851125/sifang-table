@@ -1,3 +1,35 @@
+/* 入口 */
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: 15vh;
+}
+
+.entry-modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+
+.entry-mode {
+  width: 240px;
+  padding: 24px 16px;
+}
+
+.entry-mode strong {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.entry-mode small {
+  display: block;
+  margin-top: 8px;
+}
+
 /* 書架 */
 .bookcase {
   padding: 8px 12px;

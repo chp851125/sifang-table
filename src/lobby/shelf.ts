@@ -1,10 +1,12 @@
 import { CATEGORY_LABEL, GAMES, gamesByCategory } from '../core/registry';
-import type { Category, GameId } from '../core/types';
+import type { Category, GameId, Mode } from '../core/types';
 import { coverHtml } from './covers';
+import { balanceText, MODE_LABEL } from './labels';
 
 const CATEGORIES: Category[] = ['cards', 'mahjong', 'board'];
 
 export interface ShelfOptions {
+  mode: Mode;
   chips: number;
   onSelect(id: GameId): void;
   onRestart(): void;
@@ -31,7 +33,7 @@ export function renderShelf(root: HTMLElement, options: ShelfOptions): void {
       <header class="topbar">
         <h1>棋牌遊戲合集</h1>
         <div class="topbar-side">
-          <span class="chips">目前籌碼 <strong>${options.chips.toLocaleString('zh-TW')}</strong></span>
+          <span class="chips">${MODE_LABEL[options.mode]}・目前籌碼 <strong>${balanceText(options.mode, options.chips)}</strong></span>
           <button type="button" class="btn" data-action="restart">重新開始</button>
         </div>
       </header>

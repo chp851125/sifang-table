@@ -36,12 +36,61 @@ export interface TableView {
   enabled: boolean;
   /** 桌面中央的遊戲自訂內容（HTML） */
   center?: string;
+  /** center 佔滿中央區域，不顯示各座位出牌區 */
+  fullCenter?: boolean;
   actions?: readonly TableAction[];
 }
 
 export interface TableOptions {
   onCard(index: number): void;
   onAction(id: string): void;
+  /** 提供時可將手牌往上拖曳直接出牌 */
+  onDragUp?(index: number): void;
+}
+
+/** 往上拖超過此距離（px）放開即出牌 */
+const DRAG_DISTANCE = 40;
+
+function enableDragUp(table: HTMLElement, onDragUp: (index: number) => void): void {
+  let drag: { card: HTMLButtonElement; id: number; x: number; y: number; moved: boolean } | null = null;
+  let swallowClick = false;
+
+  table.addEventListener('pointerdown', (event) => {
+    const card = (event.target as Element).closest<HTMLButtonElement>('[data-card]');
+    if (!card || card.disabled || event.button !== 0) return;
+    drag = { card, id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    card.setPointerCapture(event.pointerId);
+  });
+  table.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    drag.moved ||= Math.hypot(dx, dy) > 8;
+    if (!drag.moved) return;
+    drag.card.classList.add('table-card-dragging');
+    drag.card.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  const end = (event: PointerEvent): void => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { card, y, moved } = drag;
+    drag = null;
+    card.classList.remove('table-card-dragging');
+    card.style.transform = '';
+    if (!moved) return;
+    // 拖曳放開後瀏覽器仍會送出 click，需略過
+    swallowClick = true;
+    window.setTimeout(() => (swallowClick = false));
+    if (event.type === 'pointerup' && y - event.clientY > DRAG_DISTANCE) onDragUp(Number(card.dataset.card));
+  };
+  table.addEventListener('pointerup', end);
+  table.addEventListener('pointercancel', end);
+  table.addEventListener(
+    'click',
+    (event) => {
+      if (swallowClick) event.stopImmediatePropagation();
+    },
+    true,
+  );
 }
 
 const POSITIONS: Record<number, string[]> = {
@@ -54,7 +103,7 @@ const slot = (content: string): string => `<span class="table-slot">${content}</
 const fan = (cards: readonly string[]): string => `<div class="table-fan">${cards.map(slot).join('')}</div>`;
 
 const nameplate = ({ name, count, info, active }: TableSeat): string =>
-  `<div class="table-name${active ? ' table-name-active' : ''}"${active ? ' aria-current="true"' : ''}><strong>${name}</strong><span>${count} 張${info ? `・${info}` : ''}</span></div>`;
+  `<div class="table-name${active ? ' table-name-active' : ''}"${active ? ' aria-current="true"' : ''}><strong>${name}</strong><span class="table-info">${[`${count} 張`, ...(info?.split('・') ?? [])].map((part) => `<span>${part}</span>`).join('')}</span></div>`;
 
 function opponent(seat: TableSeat, position: string): string {
   const cards = seat.cards ? seat.cards.map(cardSvg) : Array<string>(seat.count).fill(cardBackSvg());
@@ -90,6 +139,10 @@ function actionsHtml(actions: readonly TableAction[]): string {
 export function createCardTable(container: HTMLElement, options: TableOptions): (view: TableView) => void {
   const table = document.createElement('div');
   table.className = 'card-table';
+  if (options.onDragUp) {
+    table.classList.add('card-table-drag');
+    enableDragUp(table, options.onDragUp);
+  }
   table.addEventListener('click', (event) => {
     const button = (event.target as Element).closest('button');
     if (!button) return;
@@ -109,8 +162,8 @@ export function createCardTable(container: HTMLElement, options: TableOptions): 
 
     table.innerHTML = `<div class="table-felt wood-frame">
         ${others.map((seat, i) => opponent(seat, positions[i + 1])).join('')}
-        <div class="table-center">
-          ${view.seats.map((seat, i) => playArea(seat, positions[i])).join('')}
+        <div class="table-center${view.fullCenter ? ' table-center-full' : ''}">
+          ${view.fullCenter ? '' : view.seats.map((seat, i) => playArea(seat, positions[i])).join('')}
           <div class="table-middle">${view.center ?? ''}</div>
         </div>
         <div class="table-seat table-at-bottom">${handHtml(view)}${nameplate(me)}</div>
