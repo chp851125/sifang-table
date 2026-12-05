@@ -125,3 +125,100 @@ export function createCellBoard(container: HTMLElement, options: CellBoardOption
     svg.classList.toggle('board-enabled', view.enabled);
   };
 }
+
+export interface XiangqiPiece {
+  char: string;
+  red: boolean;
+}
+
+export interface XiangqiBoardView {
+  /** 每個交叉點的棋子；索引 0 為左上 */
+  pieces: readonly (XiangqiPiece | null)[];
+  selected: number | null;
+  targets: readonly number[];
+  last: readonly number[];
+  hint: readonly number[];
+  /** 被將軍的將帥位置 */
+  check: number | null;
+  enabled: boolean;
+  /** 上下翻轉，讓玩家的棋子在下方 */
+  flipped: boolean;
+}
+
+/** 木質圓棋子（象棋、暗棋共用），圓心在原點 */
+export function xiangqiPiece({ char, red }: XiangqiPiece): SVGElement {
+  const group = el('g', { class: red ? 'xq-piece xq-red' : 'xq-piece xq-black' });
+  const text = el('text', { y: 1, class: 'xq-char' });
+  text.textContent = char;
+  group.append(el('circle', { cy: 2, r: 17.5, class: 'xq-side' }), el('circle', { r: 17.5, class: 'xq-face' }), el('circle', { r: 14, class: 'xq-ring' }), text);
+  return group;
+}
+
+/** 9 × 10 的象棋棋盤；回傳重繪函式 */
+export function createXiangqiBoard(container: HTMLElement, onSelect: (index: number) => void): (view: XiangqiBoardView) => void {
+  const files = 9;
+  const ranks = 10;
+  const at = (i: number): number => i * GAP + GAP / 2;
+  const svg = el('svg', { viewBox: `0 0 ${files * GAP} ${ranks * GAP}`, class: 'board', role: 'img', 'aria-label': '象棋棋盤' });
+  const line = (x1: number, y1: number, x2: number, y2: number): void => {
+    svg.append(el('line', { x1: at(x1), y1: at(y1), x2: at(x2), y2: at(y2), class: 'board-line' }));
+  };
+  for (let y = 0; y < ranks; y++) line(0, y, files - 1, y);
+  for (let x = 0; x < files; x++) {
+    if (x === 0 || x === files - 1) line(x, 0, x, ranks - 1);
+    else {
+      line(x, 0, x, 4);
+      line(x, 5, x, ranks - 1);
+    }
+  }
+  for (const top of [0, 7]) {
+    line(3, top, 5, top + 2);
+    line(5, top, 3, top + 2);
+  }
+  for (const [label, x] of [['楚 河', 2], ['漢 界', 6]] as const) {
+    const text = el('text', { x: at(x), y: ranks * GAP / 2 + 1, class: 'xq-river' });
+    text.textContent = label;
+    svg.append(text);
+  }
+
+  const layer = el('g', {});
+  const targets = el('g', {});
+  const rects = Array.from({ length: files * ranks }, () => el('rect', { width: GAP, height: GAP, class: 'board-target' }));
+  targets.append(...rects);
+  svg.append(layer, targets);
+  svg.addEventListener('click', (event) => {
+    const index = (event.target as Element).getAttribute('data-index');
+    if (index !== null) onSelect(Number(index));
+  });
+  container.replaceChildren(svg);
+
+  return (view) => {
+    const point = (index: number): [number, number] => {
+      const shown = view.flipped ? files * ranks - 1 - index : index;
+      return [at(shown % files), at(Math.floor(shown / files))];
+    };
+    const circle = (index: number, r: number, className: string): SVGElement => {
+      const [cx, cy] = point(index);
+      return el('circle', { cx, cy, r, class: className });
+    };
+    rects.forEach((rect, index) => {
+      const [x, y] = point(index);
+      rect.setAttribute('x', String(x - GAP / 2));
+      rect.setAttribute('y', String(y - GAP / 2));
+      rect.setAttribute('data-index', String(index));
+    });
+    const nodes: SVGElement[] = view.last.map((index) => circle(index, 19.5, 'xq-last'));
+    view.pieces.forEach((piece, index) => {
+      if (!piece) return;
+      const node = xiangqiPiece(piece);
+      node.setAttribute('transform', `translate(${point(index).join(' ')})`);
+      nodes.push(node);
+    });
+    if (view.check !== null) nodes.push(circle(view.check, 19, 'board-highlight'));
+    if (view.selected !== null) nodes.push(circle(view.selected, 19, 'xq-selected'));
+    for (const index of view.targets) nodes.push(circle(index, view.pieces[index] ? 19 : 6, view.pieces[index] ? 'xq-capture' : 'xq-target'));
+    for (const index of view.hint) nodes.push(circle(index, 19, 'board-hint'));
+    layer.replaceChildren(...nodes);
+    svg.classList.toggle('board-enabled', view.enabled);
+  };
+}

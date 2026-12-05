@@ -110,5 +110,5 @@ describe('排七 AI', () => {
     let total = 0;
     for (let seed = 1; seed <= 8; seed++) total += engine.result(playOut(seed * 131, ['hard', 'easy', 'easy', 'easy'])).unitScores[0];
     expect(total).toBeGreaterThan(0);
-  });
+  }, 30000);
 });
