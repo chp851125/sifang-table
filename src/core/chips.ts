@@ -4,7 +4,7 @@ import type { Difficulty, Mode } from './types';
 export const START_CHIPS = 10000;
 
 export class ChipManager {
-  private readonly mode: Mode;
+  readonly mode: Mode;
   private chips = START_CHIPS;
 
   constructor(mode: Mode) {

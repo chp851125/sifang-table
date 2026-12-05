@@ -1,6 +1,7 @@
 .card-table {
   --hand-width: 80px;
   --small-width: 48px;
+  --play-width: 68px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -9,10 +10,11 @@
 .table-felt {
   display: grid;
   grid-template-areas:
-    '. top .'
+    'left top right'
     'left center right'
     'bottom bottom bottom';
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
   gap: 8px;
   padding: 12px;
   background: var(--felt);
@@ -63,6 +65,40 @@
   max-width: 100%;
 }
 
+/* 左右家手牌轉向各自座位，直向疊放 */
+.table-seat.table-at-left,
+.table-seat.table-at-right {
+  --side-width: calc(var(--small-width) * 1.4);
+  width: calc(var(--side-width) + 12px);
+}
+
+.table-seat.table-at-left .table-fan,
+.table-seat.table-at-right .table-fan {
+  flex-direction: column;
+  width: var(--side-width);
+}
+
+.table-seat.table-at-left .table-slot,
+.table-seat.table-at-right .table-slot {
+  flex: 0 0 auto;
+  height: calc(var(--small-width) * 0.36);
+}
+
+.table-seat.table-at-left .table-slot:last-child,
+.table-seat.table-at-right .table-slot:last-child {
+  height: var(--small-width);
+}
+
+.table-seat.table-at-left .card {
+  transform-origin: 0 0;
+  transform: translateX(var(--side-width)) rotate(90deg);
+}
+
+.table-seat.table-at-right .card {
+  transform-origin: 0 0;
+  transform: translateY(var(--small-width)) rotate(-90deg);
+}
+
 .table-slot {
   display: block;
   flex: 0 1 calc(var(--card-width) * 0.5);
@@ -100,6 +136,16 @@
   cursor: default;
 }
 
+.card-table-drag .table-card:not(:disabled) {
+  cursor: grab;
+  touch-action: none;
+}
+
+.card-table-drag .table-card-dragging {
+  position: relative;
+  z-index: 10;
+}
+
 /* 不用 transform / filter：會讓該張牌蓋住右側重疊的牌 */
 .table-card-selected {
   margin-top: -14px;
@@ -132,6 +178,16 @@
 .table-center > .table-at-right { grid-area: right; }
 .table-center > .table-at-bottom { grid-area: bottom; }
 
+.table-center .table-fan {
+  --card-width: var(--play-width);
+}
+
+.table-center.table-center-full {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .table-middle {
   grid-area: middle;
   align-self: center;
@@ -156,11 +212,11 @@
 @media (max-width: 600px) {
   .card-table {
     --hand-width: 56px;
-    --small-width: 32px;
+    --small-width: 26px;
+    --play-width: 40px;
   }
 
   .table-felt {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     gap: 4px;
     padding: 6px;
     border-width: 6px;
@@ -169,6 +225,11 @@
   .table-name {
     padding: 2px 4px;
     font-size: 0.75rem;
+  }
+
+  .table-seat.table-at-left,
+  .table-seat.table-at-right {
+    width: 54px;
   }
 
   .table-center {
@@ -180,4 +241,43 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(56px, auto) minmax(56px, auto) auto minmax(56px, auto);
   }
+}
+
+.table-center-full .table-middle {
+  align-self: stretch;
+}
+
+@media (min-width: 601px) {
+  .table-seat.table-at-left,
+  .table-seat.table-at-right {
+    width: 96px;
+  }
+}
+
+.screen:has(.card-table) {
+  padding-top: 8px;
+}
+
+.screen:has(.card-table) .topbar {
+  margin-bottom: 4px;
+}
+
+.screen:has(.card-table) [role='status'] {
+  margin-bottom: 6px;
+}
+
+.table-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+}
+
+.table-info span {
+  white-space: nowrap;
+}
+
+.table-at-left .table-info,
+.table-at-right .table-info {
+  flex-direction: column;
 }

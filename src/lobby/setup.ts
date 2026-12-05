@@ -1,12 +1,12 @@
-import { ChipManager } from '../core/chips';
+import type { ChipManager } from '../core/chips';
 import { allowedBets, BETS, MAX_BET } from '../core/difficulty';
 import { CATEGORY_LABEL, GAMES } from '../core/registry';
-import type { Difficulty, GameConfig, GameMeta, Mode, RuleDef, RuleValue } from '../core/types';
+import type { Difficulty, GameConfig, GameMeta, RuleDef, RuleValue } from '../core/types';
 import { GAME_MODULES } from '../games';
 import { coverHtml } from './covers';
+import { balanceText, MODE_LABEL } from './labels';
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: '簡單', normal: '普通', hard: '困難' };
-const MODE_LABEL: Record<Mode, string> = { chips: '籌碼模式', unlimited: '無限金錢模式' };
 
 export interface SetupOptions {
   game: GameMeta;
@@ -59,6 +59,8 @@ function readRules(data: FormData, rules: RuleDef[]): Record<string, RuleValue> 
 export function renderSetup(root: HTMLElement, options: SetupOptions): void {
   const { game } = options;
   const opponents = game.seats - 1;
+  const { chips } = options;
+  const { mode } = chips;
   const module = GAME_MODULES[game.id];
   const rules = module?.rules ?? [];
 
@@ -66,7 +68,7 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
     <main class="screen">
       <header class="topbar">
         <button type="button" class="btn" data-action="back">← 回大廳</button>
-        <span class="chips">目前籌碼 <strong data-balance></strong></span>
+        <span class="chips">${MODE_LABEL[mode]}・目前籌碼 <strong data-balance></strong></span>
       </header>
       <div class="setup">
         <aside class="panel wood-frame info">
@@ -80,7 +82,6 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
         </aside>
         <form class="panel wood-frame">
           <fieldset><legend>難度</legend>${choices('difficulty', Object.keys(DIFFICULTY_LABEL) as Difficulty[], (d) => `${DIFFICULTY_LABEL[d]}<small>底注上限 ${MAX_BET[d]}</small>`, 'easy')}</fieldset>
-          <fieldset><legend>模式</legend>${choices('mode', Object.keys(MODE_LABEL) as Mode[], (m) => MODE_LABEL[m], 'chips')}</fieldset>
           <fieldset><legend>底注</legend>${choices('bet', BETS, (bet) => `${bet}<small data-lock></small>`, BETS[0])}</fieldset>
           <fieldset><legend>提示模式</legend><label class="choice"><input type="checkbox" name="hint"><span>開啟提示<small>${hintText(game)}</small></span></label></fieldset>
           <fieldset><legend>自訂規則</legend>${rules.map(ruleHtml).join('') || '<p class="muted">目前沒有可調整的規則</p>'}</fieldset>
@@ -96,16 +97,13 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
   const betInputs = [...form.querySelectorAll<HTMLInputElement>('[name="bet"]')];
   let wantedBet: number = BETS[0];
 
-  function read(): { difficulty: Difficulty; mode: Mode; bet: number | null; chips: ChipManager } {
-    const data = new FormData(form);
-    const difficulty = data.get('difficulty') as Difficulty;
-    const mode = data.get('mode') as Mode;
-    const chips = mode === 'chips' ? options.chips : new ChipManager('unlimited');
-    return { difficulty, mode, chips, bet: chips.resolveBet(wantedBet, difficulty) };
+  function read(): { difficulty: Difficulty; bet: number | null } {
+    const difficulty = new FormData(form).get('difficulty') as Difficulty;
+    return { difficulty, bet: chips.resolveBet(wantedBet, difficulty) };
   }
 
   function refresh(): void {
-    const { difficulty, mode, chips, bet } = read();
+    const { difficulty, bet } = read();
     const allowed = allowedBets(difficulty, mode);
     for (const input of betInputs) {
       const value = Number(input.value);
@@ -115,7 +113,7 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
       input.checked = value === bet;
       input.parentElement!.querySelector('[data-lock]')!.textContent = overLimit ? '🔒 超過難度上限' : tooPoor ? '🔒 籌碼不足' : '';
     }
-    root.querySelector('[data-balance]')!.textContent = mode === 'unlimited' ? '∞' : chips.balance.toLocaleString('zh-TW');
+    root.querySelector('[data-balance]')!.textContent = balanceText(mode, chips.balance);
     start.disabled = bet === null;
     status.textContent = chips.isGameOver() ? '籌碼不足，遊戲結束。請回大廳按「重新開始」。' : '';
   }
@@ -127,7 +125,7 @@ export function renderSetup(root: HTMLElement, options: SetupOptions): void {
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const { difficulty, mode, bet } = read();
+    const { difficulty, bet } = read();
     if (bet === null) return;
     if (!module) {
       status.textContent = `「${game.name}」尚未開放，敬請期待。`;

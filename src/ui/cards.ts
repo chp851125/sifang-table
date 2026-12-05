@@ -110,6 +110,13 @@ export function cardSvg(card: Card): string {
   return face(`${SUIT_NAMES[suit]}${RANK_LABELS[rank - 1]}`, tone, `${center(card)}${mirrored(corner(suit, rank))}`);
 }
 
+/** 桌面排列用的大字牌面，縮小後仍清楚 */
+export function cardIndexSvg({ suit, rank }: SuitCard): string {
+  const tone = suit === 'heart' || suit === 'diamond' ? 'card-warm' : 'card-cool';
+  const label = RANK_LABELS[rank - 1];
+  return face(`${SUIT_NAMES[suit]}${label}`, tone, `<text class="card-big-rank${rank === 10 ? ' card-big-ten' : ''}" x="125" y="160">${label}</text>${pip(suit, 125, 255, 130)}`);
+}
+
 const lattice = [0, 1, 2, 3, 4, 5, 6]
   .flatMap((row) => [0, 1, 2, 3, 4].map((col) => pip('diamond', 53 + col * 36, 49 + row * 42, 26)))
   .join('');

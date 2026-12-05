@@ -4,20 +4,27 @@ import { ChipManager } from './core/chips';
 import { getGame } from './core/registry';
 import type { GameId } from './core/types';
 import { GAME_MODULES } from './games';
+import { renderEntry } from './lobby/entry';
 import { renderSetup } from './lobby/setup';
 import { renderShelf } from './lobby/shelf';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
-const chips = new ChipManager('chips');
+let chips: ChipManager;
+
+function showEntry(): void {
+  renderEntry(root, (mode) => {
+    chips = new ChipManager(mode);
+    showLobby();
+  });
+  window.scrollTo(0, 0);
+}
 
 function showLobby(): void {
   renderShelf(root, {
+    mode: chips.mode,
     chips: chips.balance,
     onSelect: showSetup,
-    onRestart: () => {
-      chips.reset();
-      showLobby();
-    },
+    onRestart: showEntry,
   });
   window.scrollTo(0, 0);
 }
@@ -35,4 +42,4 @@ function showSetup(id: GameId): void {
   window.scrollTo(0, 0);
 }
 
-showLobby();
+showEntry();

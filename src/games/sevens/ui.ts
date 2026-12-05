@@ -1,6 +1,6 @@
 import type { Suit, SuitCard } from '../../core/cards';
 import { toChipDelta } from '../../core/settlement';
-import { cardSvg } from '../../ui/cards';
+import { cardIndexSvg } from '../../ui/cards';
 import type { GameContext } from '../../ui/screen';
 import { createCardTable, type TableSeat } from '../../ui/table';
 import { createSevensAI } from './ai';
@@ -16,19 +16,21 @@ const RANK_LABEL = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q',
 
 const cardName = ({ suit, rank }: SuitCard): string => `${SUIT_LABEL[suit]}${RANK_LABEL[rank - 1]}`;
 
-/** 各花色一直欄：上為目前最大、中為 7、下為目前最小 */
-function lanesHtml(state: SevensState): string {
-  const lanes = SUITS.map((suit) => {
+/** 各花色一列，依 A–K 排在固定位置（窄螢幕改為直欄） */
+function boardHtml(state: SevensState): string {
+  const rows = SUITS.map((suit) => {
     const lane = state.lanes[suit];
-    const ranks = lane ? [lane.high > 7 ? lane.high : 0, 7, lane.low < 7 ? lane.low : 0] : [0, 0, 0];
-    const cells = ranks.map((rank, row) => {
-      if (rank) return cardSvg({ suit, rank: rank as SuitCard['rank'] });
-      return `<span class="sevens-empty">${!lane && row === 1 ? SUIT_LABEL[suit] : ''}</span>`;
+    const ranks = lane ? Array.from({ length: lane.high - lane.low + 1 }, (_, i) => lane.low + i) : [];
+    const cards = ranks.map((value) => {
+      const card = { suit, rank: value as SuitCard['rank'] };
+      const latest = state.last.some((a) => a?.kind === 'play' && sameCard(a.card, card));
+      return `<span class="sevens-card${latest ? ' sevens-latest' : ''}" style="--i:${value - 1}">${cardIndexSvg(card)}</span>`;
     });
+    const empty = lane ? '' : `<span class="sevens-card sevens-empty" style="--i:6">${SUIT_LABEL[suit]}</span>`;
     const sealed = isSealed(state, suit) ? '<span class="sevens-sealed">封</span>' : '';
-    return `<div class="sevens-lane">${cells.join('')}${sealed}</div>`;
+    return `<div class="sevens-row">${empty}${cards.join('')}${sealed}</div>`;
   });
-  return `<div class="sevens-lanes">${lanes.join('')}</div>`;
+  return `<div class="sevens-board">${rows.join('')}</div>`;
 }
 
 export function mountSevens(root: HTMLElement, { config, chips, onExit }: GameContext): void {
@@ -52,11 +54,11 @@ export function mountSevens(root: HTMLElement, { config, chips, onExit }: GameCo
       <p class="muted" data-info></p>
       <p class="sevens-status" role="status"></p>
       <div data-table></div>
-      <label class="sevens-hint"><input type="checkbox" data-hint${hintOn ? ' checked' : ''}> 提示（虛線框為推薦出牌）</label>
+      <label class="sevens-hint"><input type="checkbox" data-hint${hintOn ? ' checked' : ''}> 提示（虛線框為推薦出牌）・手牌往上拖曳即可出牌</label>
     </main>`;
 
   const find = <T extends HTMLElement>(selector: string): T => root.querySelector<T>(selector)!;
-  const draw = createCardTable(find('[data-table]'), { onCard: select, onAction: act });
+  const draw = createCardTable(find('[data-table]'), { onCard: select, onAction: act, onDragUp: playCard });
 
   const isHumanTurn = (): boolean => !engine.isFinished(state) && engine.currentSeat(state) === HUMAN;
   const mustCover = (): boolean => !state.hands[HUMAN].some((card) => isPlayable(state, card));
@@ -71,21 +73,22 @@ export function mountSevens(root: HTMLElement, { config, chips, onExit }: GameCo
     const done = engine.isFinished(state);
     const covered = state.covered[seat];
     const last = state.last[seat];
-    const showPoints = done || seat === HUMAN;
+    const points = `（${coveredPoints(covered)} 點）`;
+    const lastText = !last ? '' : last.kind === 'play' ? `・出 ${cardName(last.card)}` : '・蓋牌';
     return {
       name: NAMES[seat],
       count: state.hands[seat].length,
-      info: `蓋 ${covered.length} 張${showPoints ? `（${coveredPoints(covered)} 點）` : ''}`,
+      info: done ? `蓋 ${covered.length} 張${points}` : `蓋 ${covered.length} 張${seat === HUMAN ? points : ''}${lastText}`,
       active: !done && engine.currentSeat(state) === seat,
-      played: done ? covered : last?.kind === 'play' ? [last.card] : [],
-      note: done ? '沒蓋牌' : last?.kind === 'cover' ? '蓋牌' : undefined,
+      // 結算時攤開各家蓋牌
+      cards: done ? covered : undefined,
     };
   }
 
   function render(): void {
     const human = isHumanTurn();
     const done = engine.isFinished(state);
-    const hand = state.hands[HUMAN];
+    const hand = done ? state.covered[HUMAN] : state.hands[HUMAN];
     const indexOf = (card: SuitCard): number => hand.findIndex((c) => sameCard(c, card));
     const cover = human && mustCover();
     const canRestart = unlimited || !chips.isGameOver();
@@ -96,7 +99,8 @@ export function mountSevens(root: HTMLElement, { config, chips, onExit }: GameCo
       hint: hint ? [indexOf(hint.card)] : [],
       blocked: human && !cover ? hand.flatMap((card, i) => (isPlayable(state, card) ? [] : [i])) : [],
       enabled: human,
-      center: lanesHtml(state),
+      center: boardHtml(state),
+      fullCenter: true,
       actions: done
         ? [{ id: 'again', label: '再來一局', primary: true, disabled: !canRestart }]
         : [{ id: 'confirm', label: cover ? '蓋牌' : '出牌', primary: true, disabled: !human || selected === null }],
@@ -158,8 +162,13 @@ export function mountSevens(root: HTMLElement, { config, chips, onExit }: GameCo
       start();
       return;
     }
-    if (!isHumanTurn() || selected === null) return;
-    const card = state.hands[HUMAN][selected];
+    if (selected !== null) playCard(selected);
+  }
+
+  /** 打出手牌；無牌可出時為蓋牌 */
+  function playCard(index: number): void {
+    if (!isHumanTurn()) return;
+    const card = state.hands[HUMAN][index];
     const action = engine.legalActions(state, HUMAN).find((a) => sameCard(a.card, card));
     if (!action) return;
     state = engine.applyAction(state, HUMAN, action);
