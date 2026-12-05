@@ -12,9 +12,13 @@ import { mountOthello } from './othello/ui';
 import { sevensCover } from './sevens/cover';
 import { SEVENS_RULES } from './sevens/rules';
 import { mountSevens } from './sevens/ui';
+import { xiangqiCover } from './xiangqi/cover';
+import { XIANGQI_RULES } from './xiangqi/rules';
+import { mountXiangqi } from './xiangqi/ui';
 
 /** 已實作的遊戲；未列入者顯示占位封面且尚未開放 */
 export const GAME_MODULES: Partial<Record<GameId, GameModule>> = {
+  xiangqi: { cover: xiangqiCover, rules: XIANGQI_RULES, mount: mountXiangqi },
   big2: { cover: big2Cover, rules: BIG2_RULES, mount: mountBig2 },
   sevens: { cover: sevensCover, rules: SEVENS_RULES, mount: mountSevens },
   gomoku: { cover: gomokuCover, rules: GOMOKU_RULES, mount: mountGomoku },

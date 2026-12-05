@@ -98,3 +98,70 @@
   text-align: center;
   font-size: 1.1rem;
 }
+
+.board-game.board-tall {
+  max-width: max(300px, min(540px, calc((100dvh - 280px) * 0.9)));
+}
+
+.xq-river {
+  fill: var(--wood-dark);
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.xq-side {
+  fill: var(--wood-dark);
+}
+
+.xq-face {
+  fill: var(--ivory);
+  stroke: var(--wood);
+  stroke-width: 1.5;
+}
+
+.xq-ring {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.2;
+}
+
+.xq-char {
+  fill: currentcolor;
+  font-family: 'KaiTi', 'DFKai-SB', 'BiauKai', serif;
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.xq-red {
+  color: var(--mark);
+}
+
+.xq-black {
+  color: var(--stone-black);
+}
+
+.xq-last {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 2.5;
+}
+
+.xq-selected,
+.xq-capture {
+  fill: none;
+  stroke: var(--felt);
+  stroke-width: 3.5;
+}
+
+.xq-capture {
+  stroke: var(--mark);
+  stroke-dasharray: 5 4;
+}
+
+.xq-target {
+  fill: var(--felt);
+}
