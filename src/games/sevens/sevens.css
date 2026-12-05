@@ -23,8 +23,6 @@
 .sevens-row {
   position: relative;
   height: calc(var(--board-card) * 1.4);
-  background: var(--wood-dark);
-  border-radius: 6px;
 }
 
 /* --i = 點數 - 1；空間不足時相鄰牌重疊 */
