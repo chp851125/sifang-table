@@ -34,7 +34,6 @@
 }
 
 .card-rank,
-.card-big-rank,
 .card-joker-index {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 700;
@@ -47,14 +46,6 @@
 
 .card-rank-ten {
   letter-spacing: -4px;
-}
-
-.card-big-rank {
-  font-size: 160px;
-}
-
-.card-big-ten {
-  letter-spacing: -14px;
 }
 
 .card-joker-index {

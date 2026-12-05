@@ -1,6 +1,6 @@
 import type { Suit, SuitCard } from '../../core/cards';
 import { toChipDelta } from '../../core/settlement';
-import { cardIndexSvg } from '../../ui/cards';
+import { cardSvg } from '../../ui/cards';
 import type { GameContext } from '../../ui/screen';
 import { createCardTable, type TableSeat } from '../../ui/table';
 import { createSevensAI } from './ai';
@@ -24,7 +24,7 @@ function boardHtml(state: SevensState): string {
     const cards = ranks.map((value) => {
       const card = { suit, rank: value as SuitCard['rank'] };
       const latest = state.last.some((a) => a?.kind === 'play' && sameCard(a.card, card));
-      return `<span class="sevens-card${latest ? ' sevens-latest' : ''}" style="--i:${value - 1}">${cardIndexSvg(card)}</span>`;
+      return `<span class="sevens-card${latest ? ' sevens-latest' : ''}" style="--i:${value - 1}">${cardSvg(card)}</span>`;
     });
     const empty = lane ? '' : `<span class="sevens-card sevens-empty" style="--i:6">${SUIT_LABEL[suit]}</span>`;
     const sealed = isSealed(state, suit) ? '<span class="sevens-sealed">封</span>' : '';
