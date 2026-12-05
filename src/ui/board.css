@@ -49,6 +49,18 @@
   stroke-width: 3;
 }
 
+.board-cells {
+  background: var(--felt);
+}
+
+.board-legal {
+  fill: var(--brass);
+}
+
+.board-hint-cell {
+  stroke: var(--brass);
+}
+
 .board-target {
   fill: transparent;
 }
