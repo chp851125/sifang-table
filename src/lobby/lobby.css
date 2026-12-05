@@ -1,0 +1,230 @@
+/* 書架 */
+.bookcase {
+  padding: 8px 12px;
+}
+
+.shelf {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.shelf-sign {
+  flex: none;
+  align-self: center;
+  width: 72px;
+  padding: 12px 4px;
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--wood-dark);
+  background: var(--brass);
+  border-radius: 4px;
+}
+
+.shelf-sign small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.shelf-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 8px 0;
+  list-style: none;
+  overflow-x: auto;
+  background: var(--wood-dark);
+  border-bottom: 12px solid var(--brass);
+}
+
+.box-button {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.box-button:hover .box {
+  transform: translateY(-4px);
+}
+
+.box-button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 桌遊盒（盒側深色書脊） */
+.box {
+  --box-width: 96px;
+  display: flex;
+  width: var(--box-width);
+  height: calc(var(--box-width) * 1.35);
+  background: var(--box);
+  border-left: 12px solid color-mix(in srgb, var(--box) 55%, black);
+  border-radius: 3px;
+}
+
+.box-face {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px;
+  padding: 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ivory);
+  text-align: center;
+  border: 2px solid var(--brass);
+}
+
+/* 設定頁 */
+.setup {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.panel {
+  padding: 16px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.info .box {
+  --box-width: 140px;
+}
+
+.info dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  width: 100%;
+  margin: 0;
+}
+
+.info dt {
+  color: var(--brass);
+}
+
+.info dd {
+  margin: 0;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice span {
+  display: block;
+  min-width: 96px;
+  padding: 8px 12px;
+  text-align: center;
+  background: var(--wood-dark);
+  border: 2px solid var(--wood-dark);
+  border-radius: 6px;
+}
+
+.choice small {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.choice input:checked + span {
+  color: var(--wood-dark);
+  background: var(--ivory);
+  border-color: var(--brass);
+}
+
+.choice input:disabled + span {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid var(--ivory);
+  outline-offset: 2px;
+}
+
+.muted {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  color: var(--brass);
+}
+
+@media (max-width: 640px) {
+  .screen {
+    padding: 10px;
+  }
+
+  .bookcase {
+    padding: 4px 6px;
+  }
+
+  .shelf {
+    gap: 6px;
+  }
+
+  .shelf-sign {
+    width: 48px;
+    font-size: 0.9rem;
+  }
+
+  .shelf-row {
+    gap: 8px;
+    padding: 6px 6px 0;
+  }
+
+  .shelf-row .box {
+    --box-width: 64px;
+    border-left-width: 8px;
+  }
+
+  .shelf-row .box-face {
+    margin: 3px;
+    padding: 2px;
+    font-size: 0.75rem;
+  }
+
+  .setup {
+    grid-template-columns: 1fr;
+  }
+}
