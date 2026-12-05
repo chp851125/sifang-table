@@ -3,8 +3,12 @@ import type { GameModule } from '../ui/screen';
 import { gomokuCover } from './gomoku/cover';
 import { GOMOKU_RULES } from './gomoku/rules';
 import { mountGomoku } from './gomoku/ui';
+import { othelloCover } from './othello/cover';
+import { OTHELLO_RULES } from './othello/rules';
+import { mountOthello } from './othello/ui';
 
 /** 已實作的遊戲；未列入者顯示占位封面且尚未開放 */
 export const GAME_MODULES: Partial<Record<GameId, GameModule>> = {
   gomoku: { cover: gomokuCover, rules: GOMOKU_RULES, mount: mountGomoku },
+  othello: { cover: othelloCover, rules: OTHELLO_RULES, mount: mountOthello },
 };
