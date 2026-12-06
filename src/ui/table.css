@@ -1,10 +1,12 @@
+/* 牌面尺寸一律由視窗大小決定，牌局進行中不會改變 */
 .card-table {
-  --hand-width: 80px;
-  --small-width: 48px;
-  --play-width: 68px;
+  --hand-width: clamp(48px, min(15dvh, 8vw), 136px);
+  --small-width: clamp(30px, 7.5dvh, 68px);
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  min-height: 0;
 }
 
 .table-felt {
@@ -14,7 +16,9 @@
     'left center right'
     'bottom bottom bottom';
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  min-height: 0;
   gap: 8px;
   padding: 12px;
   background: var(--felt);
@@ -43,11 +47,12 @@
   flex-direction: column;
   align-items: center;
   max-width: 100%;
-  padding: 4px 10px;
+  padding: 4px 12px;
   background: var(--wood-dark);
-  border: 2px solid var(--wood);
+  border: 2px solid var(--brass);
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: clamp(1rem, 2dvh, 1.25rem);
+  line-height: 1.3;
   text-align: center;
 }
 
@@ -69,24 +74,29 @@
 .table-seat.table-at-left,
 .table-seat.table-at-right {
   --side-width: calc(var(--small-width) * 1.4);
-  width: calc(var(--side-width) + 12px);
+  justify-content: flex-start;
+  width: max(104px, calc(var(--side-width) + 12px));
+  min-height: 0;
+  overflow: hidden;
 }
 
 .table-seat.table-at-left .table-fan,
 .table-seat.table-at-right .table-fan {
   flex-direction: column;
+  justify-content: flex-start;
   width: var(--side-width);
+  min-height: 0;
 }
 
 .table-seat.table-at-left .table-slot,
 .table-seat.table-at-right .table-slot {
-  flex: 0 0 auto;
-  height: calc(var(--small-width) * 0.36);
+  flex: 0 1 calc(var(--small-width) * 0.36);
+  min-height: 0;
 }
 
 .table-seat.table-at-left .table-slot:last-child,
 .table-seat.table-at-right .table-slot:last-child {
-  height: var(--small-width);
+  flex: 0 0 var(--small-width);
 }
 
 .table-seat.table-at-left .card {
@@ -107,6 +117,11 @@
 
 .table-slot:last-child {
   flex: 0 0 var(--card-width);
+}
+
+/* 牌出完時上家區域高度不變 */
+.table-felt > .table-at-top .table-fan {
+  min-height: calc(var(--small-width) * 1.4);
 }
 
 .table-hand {
@@ -161,15 +176,19 @@
   fill: #c4bcaa;
 }
 
+/* 中央區大小只由版面決定，出牌不會撐開牌桌 */
 .table-center {
   grid-area: center;
+  container-type: size;
+  min-height: 0;
+  overflow: hidden;
   display: grid;
   grid-template-areas:
-    '. top .'
+    'left top right'
     'left middle right'
-    '. bottom .';
+    'left bottom right';
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-rows: minmax(70px, auto) minmax(90px, auto) minmax(70px, auto);
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -179,7 +198,7 @@
 .table-center > .table-at-bottom { grid-area: bottom; }
 
 .table-center .table-fan {
-  --card-width: var(--play-width);
+  --card-width: min(var(--hand-width), 29cqh, 13cqw);
 }
 
 .table-center.table-center-full {
@@ -203,17 +222,44 @@
 }
 
 .table-actions {
+  min-height: 44px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 
+/* 寬螢幕：上家與自己的名牌放在牌旁邊，把高度留給中央區 */
+@media (min-width: 601px) {
+  .table-felt > .table-at-top {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .table-felt > .table-at-bottom {
+    flex-direction: row-reverse;
+    gap: 12px;
+  }
+
+  .table-felt > .table-at-bottom .table-hand {
+    flex: 0 1 calc(var(--hand-width) * 9.4);
+    width: auto;
+  }
+
+  .table-felt > .table-at-bottom .table-name {
+    flex: none;
+    width: 104px;
+  }
+
+  .table-at-bottom .table-info {
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 600px) {
   .card-table {
-    --hand-width: 56px;
-    --small-width: 26px;
-    --play-width: 40px;
+    --hand-width: min(64px, 17vw, 11dvh);
+    --small-width: min(28px, 4dvh);
   }
 
   .table-felt {
@@ -224,12 +270,12 @@
 
   .table-name {
     padding: 2px 4px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   .table-seat.table-at-left,
   .table-seat.table-at-right {
-    width: 54px;
+    width: 58px;
   }
 
   .table-center {
@@ -239,31 +285,99 @@
       'middle middle'
       'bottom bottom';
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: minmax(56px, auto) minmax(56px, auto) auto minmax(56px, auto);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .table-center .table-fan {
+    --card-width: min(var(--hand-width), 17cqh, 24cqw);
   }
 }
 
 .table-center-full .table-middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
   align-self: stretch;
+  min-height: 0;
 }
 
-@media (min-width: 601px) {
-  .table-seat.table-at-left,
-  .table-seat.table-at-right {
-    width: 96px;
-  }
-}
-
+/* 牌局畫面固定為一個視窗高，不捲動 */
 .screen:has(.card-table) {
-  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  height: max(100dvh, 480px);
+  padding: 8px 16px;
+}
+
+.screen:has(.card-table) > * {
+  flex: none;
+}
+
+.screen:has(.card-table) > [data-table] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .screen:has(.card-table) .topbar {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
-.screen:has(.card-table) [role='status'] {
-  margin-bottom: 6px;
+.screen:has(.card-table) .topbar h1 {
+  font-size: 1.25rem;
+}
+
+.screen:has(.card-table) > p {
+  margin: 0 0 4px;
+}
+
+/* 狀態列高度固定，文字長短不影響牌桌 */
+.screen:has(.card-table) > [role='status'] {
+  height: 1.5em;
+  overflow: hidden;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.screen:has(.card-table) > label {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+
+/* 寬螢幕：提示開關疊在按鈕列右側，不另佔高度 */
+@media (min-width: 801px) {
+  .screen:has(.card-table) {
+    position: relative;
+  }
+
+  .screen:has(.card-table) > label {
+    position: absolute;
+    right: 16px;
+    bottom: 8px;
+    max-width: calc(50% - 180px);
+    margin: 0;
+    line-height: 1.3;
+    text-align: right;
+  }
+}
+
+@media (max-width: 600px) {
+  .screen:has(.card-table) {
+    padding: 6px;
+  }
+
+  .screen:has(.card-table) > [role='status'] {
+    height: 3em;
+    white-space: normal;
+  }
+
+  .screen:has(.card-table) > [data-info] {
+    font-size: 0.8rem;
+  }
 }
 
 .table-info {

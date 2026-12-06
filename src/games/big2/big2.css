@@ -13,3 +13,13 @@
 .big2-trick {
   display: inline-block;
 }
+
+@media (min-width: 601px) {
+  .big2-trick br {
+    display: none;
+  }
+
+  .big2-trick small {
+    margin-left: 8px;
+  }
+}
