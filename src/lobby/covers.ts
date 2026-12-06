@@ -1,7 +1,7 @@
 import type { GameMeta } from '../core/types';
 import { GAME_MODULES } from '../games';
 
-const PLACEHOLDER_COLORS = ['#8c3b32', '#2f5273', '#7a5c1e', '#4d6b3a', '#5e3d66', '#2d6466'];
+const PLACEHOLDER_COLORS = ['#ffb3c7', '#9fd0ff', '#ffe36e', '#b8f0c8', '#e3d4ff', '#ffd0a8'];
 
 /** 已實作的遊戲用自繪 SVG 封面，其餘以純色方塊占位 */
 export function coverHtml(game: GameMeta, index: number): string {
