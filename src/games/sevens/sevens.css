@@ -11,17 +11,21 @@
 }
 
 .sevens-board {
-  --board-card: 56px;
+  --board-card: min(112px, calc(100cqh / 4.2), 12cqw);
   display: flex;
   flex-direction: column;
-  gap: 6px;
   width: 100%;
   max-width: calc(var(--board-card) * 13 + 24px);
   margin: 0 auto;
 }
 
+/* 上下列部分重疊（角標仍完整可見），讓牌面盡量大 */
 .sevens-row {
   position: relative;
+  height: calc(var(--board-card) * 0.91);
+}
+
+.sevens-row:last-child {
   height: calc(var(--board-card) * 1.4);
 }
 
@@ -43,7 +47,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  height: calc(var(--board-card) * 1.4);
+  background: var(--felt);
   border: 2px dashed var(--brass);
   border-radius: 6px;
   font-size: 2rem;
@@ -64,16 +69,19 @@
 /* 窄螢幕：四花色改為直欄，點數由上往下 */
 @media (max-width: 600px) {
   .sevens-board {
-    --board-card: 40px;
+    --board-card: min(48px, 22cqw, 16cqh);
+    flex: 1;
+    min-height: 0;
     flex-direction: row;
     justify-content: center;
     gap: 4px;
   }
 
-  .sevens-row {
+  .sevens-row,
+  .sevens-row:last-child {
     flex: 0 1 calc(var(--board-card) + 4px);
     min-width: 0;
-    height: 340px;
+    height: auto;
   }
 
   .sevens-card {

@@ -41,11 +41,12 @@
 }
 
 .card-rank {
-  font-size: 40px;
+  font-size: 60px;
 }
 
 .card-rank-ten {
-  letter-spacing: -4px;
+  font-size: 52px;
+  letter-spacing: -7px;
 }
 
 .card-joker-index {
@@ -103,7 +104,6 @@
 }
 
 .card-back-field { fill: var(--card-red); }
-.card-back-lattice { fill: var(--wood-dark); }
 
 .card-back-medal {
   fill: var(--ivory);

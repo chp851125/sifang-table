@@ -76,7 +76,7 @@ const PORTRAITS: Record<11 | 12 | 13, string> = {
 
 const corner = (suit: Suit, rank: Rank): string => {
   const label = RANK_LABELS[rank - 1];
-  return `<text class="card-rank${rank === 10 ? ' card-rank-ten' : ''}" x="25" y="43">${label}</text>${pip(suit, 25, 64, 28)}`;
+  return `<text class="card-rank${rank === 10 ? ' card-rank-ten' : ''}" x="33" y="56">${label}</text>${pip(suit, 33, 86, 44)}`;
 };
 
 function center({ suit, rank }: SuitCard): string {
@@ -87,7 +87,8 @@ function center({ suit, rank }: SuitCard): string {
   }
   if (rank <= 10) return PIPS[rank].map(([x, y]) => pip(suit, x, y, 40, y > 175)).join('');
   const half = `${PORTRAITS[rank as 11 | 12 | 13]}${pip(suit, 66, 59, 22)}`;
-  return `<rect class="card-panel" x="48" y="38" width="154" height="274"/>${mirrored(half)}<path class="card-line" d="M48 175H202"/><rect class="card-frame" x="48" y="38" width="154" height="274"/>`;
+  // 人像框橫向收窄，讓出放大的角標
+  return `<g transform="translate(125 0) scale(0.78 1) translate(-125 0)"><rect class="card-panel" x="48" y="38" width="154" height="274"/>${mirrored(half)}<path class="card-line" d="M48 175H202"/><rect class="card-frame" x="48" y="38" width="154" height="274"/></g>`;
 }
 
 function jokerSvg(kind: 'big' | 'small'): string {
@@ -110,14 +111,10 @@ export function cardSvg(card: Card): string {
   return face(`${SUIT_NAMES[suit]}${RANK_LABELS[rank - 1]}`, tone, `${center(card)}${mirrored(corner(suit, rank))}`);
 }
 
-const lattice = [0, 1, 2, 3, 4, 5, 6]
-  .flatMap((row) => [0, 1, 2, 3, 4].map((col) => pip('diamond', 53 + col * 36, 49 + row * 42, 26)))
-  .join('');
-
 /** 撲克牌背面 */
 export function cardBackSvg(): string {
   return '<svg class="card card-back" viewBox="0 0 250 350" role="img" aria-label="牌背"><rect class="card-face" x="2" y="2" width="246" height="346" rx="16"/>'
-    + `<rect class="card-back-field" x="16" y="16" width="218" height="318" rx="8"/><g class="card-back-lattice">${lattice}</g>`
+    + `<rect class="card-back-field" x="16" y="16" width="218" height="318" rx="8"/>`
     + '<rect class="card-frame" x="24" y="24" width="202" height="302" rx="5"/><circle class="card-back-medal" cx="125" cy="175" r="42"/>'
     + `<g class="card-back-emblem">${pip('spade', 125, 157, 24)}${pip('heart', 143, 175, 24)}${pip('club', 125, 193, 24)}${pip('diamond', 107, 175, 24)}</g></svg>`;
 }
